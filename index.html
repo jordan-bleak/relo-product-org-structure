@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reverse Logistics — Product & GM Structure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Design tokens — Standard Light ── */
+    :root {
+      --page-bg:       #F7F6F4;
+      --surface-bg:    #FFFFFF;
+      --text-primary:  #2A2A28;
+      --text-secondary:#5A5955;
+      --divider:       #E4E3DF;
+      --gray-100:      #F0EFED;
+      --gray-300:      #C8C7C2;
+      --gray-400:      #9B9A96;
+      --gray-800:      #2A2A28;
+      --black:         #0D0D0D;
+      --white:         #FFFFFF;
+      --orange:        #FF4405;
+      --font-serif:    'Instrument Serif', Georgia, serif;
+      --font-sans:     'Inter', -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--page-bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ── Page chrome ── */
+    .page-header {
+      background: var(--black);
+      padding: 0 48px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .page-header-logo img {
+      height: 22px;
+      display: block;
+    }
+    .page-header-label {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ── Main content ── */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 48px 64px;
+    }
+
+    /* ── Page title area ── */
+    .doc-title {
+      margin-bottom: 40px;
+    }
+    .doc-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 8px;
+    }
+    .doc-headline {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+    .doc-sub {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ── Section labels ── */
+    .section-label {
+      font-family: var(--font-sans);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 12px;
+      padding-left: 1px;
+    }
+
+    /* ── GM tier ── */
+    .gm-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .gm-card {
+      background: var(--black);
+      border-radius: 6px;
+      padding: 20px 20px 18px;
+      color: var(--white);
+    }
+    .gm-card-name {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--white);
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+    .gm-card-tag {
+      font-family: var(--font-sans);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 4px;
+    }
+    .gm-card-outcome {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.72);
+      line-height: 1.5;
+    }
+
+    /* ── Connector ── */
+    .connector {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 24px 0 20px;
+    }
+    .connector-line {
+      flex: 1;
+      height: 1px;
+      background: var(--divider);
+    }
+    .connector-pill {
+      font-family: var(--font-sans);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      background: var(--page-bg);
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    /* ── SPA tier ── */
+    .spa-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .spa-card {
+      background: var(--surface-bg);
+      border: 1px solid var(--divider);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .spa-card-header {
+      background: var(--gray-800);
+      padding: 16px 18px 14px;
+    }
+    .spa-card-role {
+      font-family: var(--font-sans);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.38);
+      margin-bottom: 4px;
+    }
+    .spa-card-name {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1.25;
+    }
+
+    .spa-card-body {
+      padding: 16px 18px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Outcomes */
+    .outcome-block {
+      margin-bottom: 12px;
+    }
+    .outcome-block:last-of-type {
+      margin-bottom: 0;
+    }
+    .outcome-tag {
+      font-family: var(--font-sans);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 3px;
+    }
+    .outcome-primary-text {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin-bottom: 2px;
+    }
+    .outcome-secondary-text {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Divider */
+    .card-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: 14px 0;
+    }
+
+    /* AI section */
+    .ai-section-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .ai-badge {
+      font-family: var(--font-sans);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--orange);
+      border: 1px solid rgba(255, 68, 5, 0.25);
+      border-radius: 3px;
+      padding: 2px 5px;
+    }
+    .ai-section-title {
+      font-family: var(--font-sans);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+    }
+
+    .ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .ai-chip {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--gray-100);
+      border: 1px solid var(--divider);
+      border-radius: 3px;
+      padding: 3px 7px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    /* ── Footer note ── */
+    .footer-note {
+      margin-top: 32px;
+      padding: 14px 18px;
+      border-left: 2px solid var(--divider);
+      background: var(--surface-bg);
+      border-radius: 0 4px 4px 0;
+    }
+    .footer-note p {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .footer-note strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* ── Returns Platform block ── */
+    .platform-section {
+      margin-top: 32px;
+    }
+    .platform-card {
+      border: 1px dashed var(--gray-300);
+      border-radius: 6px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      background: var(--surface-bg);
+    }
+    .platform-left {
+      min-width: 220px;
+    }
+    .platform-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 4px;
+    }
+    .platform-name {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .platform-no-assign {
+      margin-top: 8px;
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      background: var(--gray-100);
+      border: 1px solid var(--divider);
+      border-radius: 3px;
+      padding: 3px 7px;
+    }
+    .platform-divider {
+      width: 1px;
+      background: var(--divider);
+      align-self: stretch;
+      flex-shrink: 0;
+    }
+    .platform-domains {
+      flex: 1;
+    }
+    .platform-domains-label {
+      font-family: var(--font-sans);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 8px;
+    }
+    .platform-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .platform-chip {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      background: var(--gray-100);
+      border: 1px solid var(--divider);
+      border-radius: 3px;
+      padding: 4px 9px;
+    }
+
+    /* ── Page footer ── */
+    .page-footer {
+      background: var(--black);
+      padding: 0 48px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .page-footer span {
+      font-family: var(--font-sans);
+      font-size: 8px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.28);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page header -->
+  <header class="page-header">
+    <div class="page-header-logo">
+      <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQwIiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgMTQwIDQ1IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cmVjdCB3aWR0aD0iMTQwIiBoZWlnaHQ9IjQ0LjMwNDIiIGZpbGw9IiMxNDE0MTQiLz4KPHBhdGggZD0iTTEzMC41MDYgMjIuMDg1QzEzMC41MDYgMjQuMTk0NyAxMzAuMDcyIDI4Ljk1IDEyNS4yOTYgMzIuMTk4M0MxMjQuMDYgMzMuMDM1NSAxMjIuODU4IDMzLjYwNDggMTIxLjQ1NSAzNC4wMDY2QzEyMC4wODYgMzQuNDA4NSAxMTguMDE1IDM0LjgxMDMgMTE0LjY3NSAzNC44MTAzQzEwOS42NjUgMzQuODEwMyAxMDYuNjI2IDMzLjcwNTIgMTA0LjcyMiAzMi41NjY3QzEwNC4wODggMzIuMTk4MyAxMDIuOTE5IDMxLjQyODEgMTAxLjc1IDMwLjAyMTZDOTkuMjQ0NyAyNi45NzQyIDk5LjE0NDUgMjMuODkzNCA5OS4xNDQ1IDIyLjM4NjRDOTkuMTQ0NSAxNi40MjU2IDEwMi4zMTcgMTMuNDQ1MiAxMDQuMjU1IDEyLjEzOTJDMTA2LjI1OSAxMC43NjYyIDEwOS4xMzEgOS41NjA2MyAxMTQuNDA4IDkuNDkzNjVDMTE1LjQ3NyA5LjQ5MzY1IDExNi41MTIgOS40OTM2NSAxMTcuNTgxIDkuNTk0MTJDMTIzLjgyNiAxMC4wOTY0IDEyNi43MzIgMTIuNTc0NSAxMjguMzY5IDE0LjkxODdDMTI5LjEzNyAxNi4wNTcyIDEzMC41MDYgMTguNTAxOCAxMzAuNTA2IDIyLjA4NVpNMTIxLjgyMiAyMi4xNTJDMTIxLjgyMiAxOS4xMzgxIDEyMC41NTMgMTcuMjI5MyAxMTkuNjg1IDE2LjQ1OTFDMTE5LjM1MSAxNi4xMjQyIDExOC41NDkgMTUuNTIxNCAxMTcuNDE0IDE1LjExOTZDMTE2LjgxMyAxNC45MTg3IDExNi4xNzggMTQuNzUxMiAxMTQuOTA5IDE0Ljc1MTJDMTEzLjgwNyAxNC43NTEyIDExMi45MDUgMTQuODUxNyAxMTEuODcgMTUuMjg3QzEwOS4wOTcgMTYuNDU5MSAxMDcuODI4IDE5LjMwNTUgMTA3LjgyOCAyMi4xODU1QzEwNy44MjggMjIuNjIwOCAxMDcuODYyIDIzLjgyNjQgMTA4LjI5NiAyNS4wNjU0QzEwOC45NjQgMjYuOTc0MiAxMTAuMzMzIDI4LjQxNDIgMTExLjg3IDI5LjE4NDRDMTEyLjczOCAyOS42MTk3IDExMy44MDcgMjkuOTU0NiAxMTUuMjQzIDI5Ljk1NDZDMTE2LjM3OSAyOS45NTQ2IDExNy4zNDcgMjkuNzUzNyAxMTguMDgyIDI5LjQxODhDMTIwLjg1NCAyOC4yMTMyIDEyMS44MjIgMjUuMzY2OCAxMjEuODIyIDIyLjE1MloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik05Ni43MzI2IDI3LjM3NkM5Ni43MzI2IDI3LjM3NiA5Ni43MzI2IDI3LjM3NiA5Ni43MzI2IDI3LjM3NkM5Ni43MzI2IDI3LjM3NiA5NC4zMjc5IDMwLjE4OSA5My45MjcxIDMwLjY5MTNDOTMuMDkyMSAzMS41Mjg1IDkxLjY4OTQgMzIuMzMyMiA5MS4xODg0IDMyLjYwMDFDOTAuMTE5NiAzMy4xNjk0IDg4LjY4MzUgMzMuNTM3NyA4Ny40ODExIDMzLjgzOTFDODYuNjEyNyAzNC4wMDY2IDg0LjI0MTQgMzQuMDA2NiA4NC4yNDE0IDM0LjAwNjZINjkuMjc4N1YxMC4zNjQzSDgyLjY3MTdDODMuNjA2OCAxMC4zNjQzIDg0LjU0MiAxMC4zOTc3IDg1LjQ3NzIgMTAuNDY0N0M5MC45NTQ2IDEwLjkzMzUgOTMuMzU5MyAxMy4yNDQyIDk0Ljc2MjEgMTUuMjg2OUM5Ni43NjYgMTguMTY2OSA5Ni44MzI4IDIxLjE4MDggOTYuODMyOCAyMi40NTMzWk04OC41ODMzIDIyLjI1MjRDODguNTgzMyAyMS41MTU3IDg4LjQ4MzEgMTguODcwMSA4Ni40MTIzIDE3LjI2MjdDODQuNjQyMiAxNS45MjMyIDgyLjEzNzMgMTUuOTkwMiA4MS41Njk1IDE1Ljk5MDJINzcuNTI4MlYyOC42NDg1SDgxLjgzNjdDODIuMzA0MyAyOC42NDg1IDgyLjgwNTMgMjguNjE1IDgzLjMwNjIgMjguNTQ4MUM4Ni4yMTE5IDI4LjE3OTcgODcuMjQ3MyAyNi44NzM3IDg3LjgxNTEgMjUuNjY4MUM4OC41NDk5IDI0LjE2MTIgODguNTgzMyAyMi44ODg2IDg4LjU4MzMgMjIuMjUyNFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik02NS4yNTUzIDM0LjAwNjZINDAuMDcyNVYxMC4zNjQzSDY0Ljk1NDdWMTUuNjU1M0g0OC41MjI0VjE5LjUzOTlINjMuNzE5VjI0Ljg2NDRINDguNTIyNFYyOC42NDg1SDY1LjI1NTNWMzQuMDA2NloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0zNi42NDcxIDM0LjAwNjZIMjcuMzI4OEwyMi40NTI2IDI1LjQwMDJIMTcuOTc3MVYzNC4wMDY2SDkuNDkzNzdWMTAuMzY0M0gyNi44NjEyQzMwLjAzNDEgMTAuMzY0MyAzMy4wNzM0IDEwLjU5ODcgMzQuOTc3MiAxMy42MTI2QzM1LjQxMTQgMTQuMzE1OCAzNi4xNzk1IDE1LjcyMjMgMzYuMTc5NSAxNy44NjU1QzM2LjE3OTUgMTguOTcwNiAzNS45NDU3IDIyLjExODQgMzIuOTczMiAyMy43NTkzQzMyLjQwNTUgMjQuMDk0MiAzMS45NzEzIDI0LjI2MTYgMzAuNzY4OSAyNC41NjNMMzYuNjQ3MSAzNC4wMDY2Wk0yNy43NjMgMTcuODk5QzI3Ljc2MyAxNy42OTgxIDI3LjcyOTYgMTcuMTYyMyAyNy4zOTU2IDE2LjY5MzRDMjYuODI3OCAxNS44NTYyIDI1Ljg5MjcgMTUuNzIyMyAyNC45OTA5IDE1LjcyMjNIMTcuOTc3MVYyMC4wNzU3SDI0LjMyMjlDMjUuOTI2MSAyMC4wNzU3IDI2Ljc2MSAxOS44NzQ4IDI3LjI5NTQgMTkuMjM4NUMyNy43Mjk2IDE4LjcwMjcgMjcuNzYzIDE4LjE2NjkgMjcuNzYzIDE3Ljg5OVoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=" alt="Redo">
+    </div>
+    <div class="page-header-label">Reverse Logistics · Internal</div>
+  </header>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- Title -->
+    <div class="doc-title">
+      <div class="doc-eyebrow">Org Structure</div>
+      <div class="doc-headline">Reverse Logistics — Product &amp; GM Structure</div>
+      <div class="doc-sub">GMs own revenue. Strategic Product Principals own outcomes. Every role has a number.</div>
+    </div>
+
+    <!-- GM tier -->
+    <div class="section-label">General Managers — Revenue Responsibility</div>
+    <div class="gm-grid">
+
+      <div class="gm-card">
+        <div class="gm-card-name">Managed Returns</div>
+        <div class="gm-card-tag">Revenue owned</div>
+        <div class="gm-card-outcome">Managed Returns ARR &amp; net retention</div>
+      </div>
+
+      <div class="gm-card">
+        <div class="gm-card-name">International</div>
+        <div class="gm-card-tag">Revenue owned</div>
+        <div class="gm-card-outcome">International Returns ARR &amp; carrier expansion</div>
+      </div>
+
+      <div class="gm-card">
+        <div class="gm-card-name">PP+ &amp; Warranties</div>
+        <div class="gm-card-tag">Revenue owned</div>
+        <div class="gm-card-outcome">PP+ ARR, warranty revenue &amp; attach rate on eligible returns</div>
+      </div>
+
+      <div class="gm-card">
+        <div class="gm-card-name">Resale</div>
+        <div class="gm-card-tag">Revenue owned</div>
+        <div class="gm-card-outcome">Resale GMV &amp; recommerce margin</div>
+      </div>
+
+    </div>
+
+    <!-- Connector -->
+    <div class="connector">
+      <div class="connector-line"></div>
+      <div class="connector-pill">Product outcomes that drive GM revenue</div>
+      <div class="connector-line"></div>
+    </div>
+
+    <!-- SPA tier -->
+    <div class="section-label">Strategic Product Principals — Outcome Responsibility</div>
+    <div class="spa-grid">
+
+      <!-- Coverage -->
+      <div class="spa-card">
+        <div class="spa-card-header">
+          <div class="spa-card-role">Strategic Product Principal</div>
+          <div class="spa-card-name">Coverage</div>
+        </div>
+        <div class="spa-card-body">
+
+          <div class="outcome-block">
+            <div class="outcome-tag">Primary Outcome</div>
+            <div class="outcome-primary-text">Coverage revenue per order shipped</div>
+            <div class="outcome-secondary-text">Attach rate × premium across all orders — not just eligible</div>
+          </div>
+
+          <div class="outcome-block">
+            <div class="outcome-tag">Secondary Outcome</div>
+            <div class="outcome-primary-text">% revenue on AI-priced coverage</div>
+            <div class="outcome-secondary-text">Shift mix toward intent-based &amp; dynamic pricing</div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="ai-section-label">
+            <span class="ai-badge">AI</span>
+            <span class="ai-section-title">Features owned</span>
+          </div>
+          <div class="ai-chips">
+            <span class="ai-chip">Intent-based pricing</span>
+            <span class="ai-chip">AI A/B test optimization</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Carriers & Integrations -->
+      <div class="spa-card">
+        <div class="spa-card-header">
+          <div class="spa-card-role">Strategic Product Principal</div>
+          <div class="spa-card-name">Carriers &amp; Integrations</div>
+        </div>
+        <div class="spa-card-body">
+
+          <div class="outcome-block">
+            <div class="outcome-tag">Primary Outcome</div>
+            <div class="outcome-primary-text">Label cost per return</div>
+            <div class="outcome-secondary-text">Driven by boxless / drop-off adoption of eligible brands</div>
+          </div>
+
+          <div class="outcome-block">
+            <div class="outcome-tag">Secondary Outcome</div>
+            <div class="outcome-primary-text">Non-Shopify eligible revenue</div>
+            <div class="outcome-secondary-text">Integration breadth unlocks deals requiring multi-platform support</div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="ai-section-label">
+            <span class="ai-badge">AI</span>
+            <span class="ai-section-title">Features owned</span>
+          </div>
+          <div class="ai-chips">
+            <span class="ai-chip">Return Fraud Agent</span>
+            <span class="ai-chip">Intelligent routing</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Customer Portal & Exchange Agent -->
+      <div class="spa-card">
+        <div class="spa-card-header">
+          <div class="spa-card-role">Strategic Product Principal</div>
+          <div class="spa-card-name">Customer Portal &amp; Exchange Agent</div>
+        </div>
+        <div class="spa-card-body">
+
+          <div class="outcome-block">
+            <div class="outcome-tag">Outcome</div>
+            <div class="outcome-primary-text">Exchange rate</div>
+            <div class="outcome-secondary-text">Maximizing the share of returns that convert to exchanges</div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="ai-section-label">
+            <span class="ai-badge">AI</span>
+            <span class="ai-section-title">Features owned</span>
+          </div>
+          <div class="ai-chips">
+            <span class="ai-chip">Exchange Agent</span>
+            <span class="ai-chip">AI portal builder</span>
+            <span class="ai-chip">AI return flow creator</span>
+            <span class="ai-chip">AI-flexible policies &amp; bonuses</span>
+            <span class="ai-chip">Commerce agent skills</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Merchant Dash & Warranties -->
+      <div class="spa-card">
+        <div class="spa-card-header">
+          <div class="spa-card-role">Strategic Product Principal</div>
+          <div class="spa-card-name">Merchant Operations</div>
+        </div>
+        <div class="spa-card-body">
+
+          <div class="outcome-block">
+            <div class="outcome-tag">Primary Outcome</div>
+            <div class="outcome-primary-text">Retention of &lt;$10K self-serve accounts</div>
+            <div class="outcome-secondary-text">Measures whether the dash delivers enough value to keep smaller merchants</div>
+          </div>
+
+          <div class="outcome-block">
+            <div class="outcome-tag">Secondary Outcome</div>
+            <div class="outcome-primary-text"># of agentic actions taken</div>
+            <div class="outcome-secondary-text">Measures merchant agent engagement and product utility</div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="ai-section-label">
+            <span class="ai-badge">AI</span>
+            <span class="ai-section-title">Features owned</span>
+          </div>
+          <div class="ai-chips">
+            <span class="ai-chip">AI analytics</span>
+            <span class="ai-chip">Merchant MCP</span>
+            <span class="ai-chip">Merchant agent</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /spa-grid -->
+
+    <!-- Footer note -->
+    <div class="footer-note">
+      <p><strong>Design principle:</strong> Strategic Product Principals own product outcomes, not revenue lines — but their outcomes are the direct levers GMs pull to hit revenue. No PM title means no scope creep into roadmap ownership; every Principal has a measurable number they are accountable to.</p>
+    </div>
+
+    <!-- Returns Platform -->
+    <div class="platform-section">
+      <div class="section-label">Engineering — No GM or Strategic Product Principal Assigned</div>
+      <div class="platform-card">
+        <div class="platform-left">
+          <div class="platform-eyebrow">Engineering Team</div>
+          <div class="platform-name">Returns Platform</div>
+          <span class="platform-no-assign">No GM · No SPA</span>
+        </div>
+        <div class="platform-divider"></div>
+        <div class="platform-domains">
+          <div class="platform-domains-label">Owns</div>
+          <div class="platform-chips">
+            <span class="platform-chip">Return processing</span>
+            <span class="platform-chip">Order sync</span>
+            <span class="platform-chip">Billing</span>
+            <span class="platform-chip">Data model</span>
+            <span class="platform-chip">Core infrastructure</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Page footer -->
+  <footer class="page-footer">
+    <span>Redo · Reverse Logistics</span>
+    <span>Internal — Product Structure</span>
+  </footer>
+
+</body>
+</html>
